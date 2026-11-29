@@ -18,8 +18,6 @@ export default function Vote() {
       .catch(() => console.error("Failed to load candidates"));
   }, []);
 
-  console.log("CANDIDATES:", backendCandidates);
-
   if (user?.hasVoted) {
     return (
       <div className="page-enter min-h-[calc(100vh-66px)] pt-[66px] flex items-center justify-center px-6">
