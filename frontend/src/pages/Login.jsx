@@ -99,12 +99,6 @@ export default function Login() {
             </button>
           </form>
 
-          <div className="mt-6 p-3 rounded-xl text-[0.75rem] font-dm text-[#7a7a9a]"
-               style={{ background: 'rgba(255,255,255,0.4)', border: '1px solid rgba(255,255,255,0.6)' }}>
-            <p className="font-semibold text-[#3d3d5c] mb-1">Demo credentials</p>
-            <p>Voter: arjun@example.com / password1</p>
-            <p>Admin: admin@votewave.com / admin123</p>
-          </div>
         </div>
       </div>
     </div>
