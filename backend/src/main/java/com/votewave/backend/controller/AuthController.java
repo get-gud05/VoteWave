@@ -7,6 +7,7 @@ import com.votewave.backend.model.User;
 import com.votewave.backend.repository.UserRepository;
 import com.votewave.backend.dto.RegisterRequest;
 import com.votewave.backend.dto.LoginRequest;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 @RestController
 @RequestMapping("/auth")
@@ -15,6 +16,9 @@ public class AuthController {
 
     @Autowired
     private UserRepository userRepo;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     @PostMapping("/register")
     public User register(@RequestBody RegisterRequest req) {
@@ -26,7 +30,7 @@ public class AuthController {
         User user = new User();
         user.setName(req.name);
         user.setEmail(req.email);
-        user.setPassword(req.password);
+        user.setPassword(passwordEncoder.encode(req.password));
         user.setRole("voter");
         user.setHasVoted(false);
 
@@ -46,7 +50,7 @@ public class AuthController {
 
         User user = userOpt.get();
 
-        if (!user.getPassword().equals(req.password)) {
+        if (!passwordEncoder.matches(req.password, user.getPassword())) {
             System.err.println("Login Failed: Incorrect password for: " + req.email);
             return org.springframework.http.ResponseEntity
                     .status(org.springframework.http.HttpStatus.UNAUTHORIZED)
