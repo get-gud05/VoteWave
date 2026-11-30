@@ -81,25 +81,6 @@ export default function Vote() {
             Choose wisely. Every ballot counts.
           </p>
 
-          <div className="flex flex-wrap gap-2 mt-4">
-            {[
-              { icon: '🟢', label: 'Election Live', pulse: true },
-              { icon: '🕐', label: 'Closes Mar 27, 2026' },
-              { icon: '🔒', label: 'Secure & Verified' },
-              { icon: '🤖', label: 'AI Fraud Detection Active' },
-            ].map(chip => (
-              <span
-                key={chip.label}
-                className="inline-flex items-center gap-1.5 text-[0.75rem] font-dm text-[#3d3d5c] px-3.5 py-1.5 rounded-full"
-                style={{ background: 'rgba(255,255,255,0.5)', border: '1px solid rgba(255,255,255,0.65)', backdropFilter: 'blur(8px)' }}
-              >
-                {chip.pulse
-                  ? <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse-dot" />
-                  : chip.icon}{' '}
-                {chip.label}
-              </span>
-            ))}
-          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
