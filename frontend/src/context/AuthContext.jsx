@@ -35,13 +35,12 @@ export function AuthProvider({ children }) {
   const login = async (email, password) => {
     try {
       const res = await API.post("/auth/login", { email, password });
-
       setUser(res.data);
       localStorage.setItem('user', JSON.stringify(res.data));
       return { ok: true, role: res.data.role };
-
     } catch (err) {
-      return { ok: false, error: "Invalid credentials" };
+      const errorMsg = err.response?.data?.message || "Invalid credentials";
+      return { ok: false, error: errorMsg };
     }
   };
 

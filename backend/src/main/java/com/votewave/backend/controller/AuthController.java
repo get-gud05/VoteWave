@@ -34,15 +34,25 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public User login(@RequestBody LoginRequest req) {
+    public org.springframework.http.ResponseEntity<?> login(@RequestBody LoginRequest req) {
+        java.util.Optional<User> userOpt = userRepo.findByEmail(req.email);
 
-        User user = userRepo.findByEmail(req.email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
-
-        if (!user.getPassword().equals(req.password)) {
-            throw new RuntimeException("Invalid password");
+        if (userOpt.isEmpty()) {
+            System.err.println("Login Failed: User not registered with email: " + req.email);
+            return org.springframework.http.ResponseEntity
+                    .status(org.springframework.http.HttpStatus.NOT_FOUND)
+                    .body(java.util.Map.of("message", "User not registered"));
         }
 
-        return user;
+        User user = userOpt.get();
+
+        if (!user.getPassword().equals(req.password)) {
+            System.err.println("Login Failed: Incorrect password for: " + req.email);
+            return org.springframework.http.ResponseEntity
+                    .status(org.springframework.http.HttpStatus.UNAUTHORIZED)
+                    .body(java.util.Map.of("message", "Invalid password"));
+        }
+
+        return org.springframework.http.ResponseEntity.ok(user);
     }
 }

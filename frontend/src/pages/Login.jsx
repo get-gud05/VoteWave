@@ -15,8 +15,8 @@ export default function Login() {
     setError('')
     if (!email || !password) { setError('Please fill in all fields.'); return }
     setLoading(true)
-    setTimeout(() => {
-      const res = login(email, password)
+    setTimeout(async () => {
+      const res = await login(email, password)
       setLoading(false)
       if (!res.ok) { setError(res.error); return }
       showToast(`Welcome back! 👋`)
