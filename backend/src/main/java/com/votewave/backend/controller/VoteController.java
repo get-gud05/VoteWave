@@ -8,6 +8,12 @@ import com.votewave.backend.model.*;
 import com.votewave.backend.dto.VoteRequest;
 import com.votewave.backend.service.VoteService;
 
+
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
+
 @RestController
 @RequestMapping("/vote")
 @CrossOrigin
@@ -24,6 +30,9 @@ public class VoteController {
 
     @Autowired
     private VoteService voteService;
+
+    @Autowired
+    private MongoTemplate mongoTemplate;
 
     @PostMapping
     public String vote(@RequestBody VoteRequest req) {
@@ -47,9 +56,9 @@ public class VoteController {
         user.setHasVoted(true);
         userRepo.save(user);
 
-        Candidate c = candidateRepo.findById(req.candidateId).orElseThrow();
-        c.setVotes(c.getVotes() + 1);
-        candidateRepo.save(c);
+        Query query = new Query(Criteria.where("_id").is(req.candidateId));
+        Update update = new Update().inc("votes", 1);
+        mongoTemplate.updateFirst(query, update, Candidate.class);
 
         return "Vote cast successfully";
     }
