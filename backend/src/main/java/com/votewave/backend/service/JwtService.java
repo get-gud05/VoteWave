@@ -10,8 +10,9 @@ import java.util.Date;
 
 @Service
 public class JwtService {
-
-    private static final String SECRET_KEY = ${JWT_SECRET};
+    
+    @Value("${JWT_SECRET}")
+    private String SECRET_KEY;
     private static final long EXPIRATION_TIME_MS = 24 * 60 * 60 * 1000; 
 
     public String generateToken(User user) {

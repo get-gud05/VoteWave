@@ -20,8 +20,8 @@ export default function Register() {
     if (password !== confirm) { setError('Passwords do not match.'); return }
 
     setLoading(true)
-    setTimeout(() => {
-      const res = register(name, email, password)
+    setTimeout(async () => {
+      const res = await register(name, email, password)
       setLoading(false)
       if (!res.ok) { setError(res.error); return }
       showToast('Account created! Welcome to VoteWave 🎉')
