@@ -9,6 +9,11 @@ import com.votewave.backend.dto.RegisterRequest;
 import com.votewave.backend.dto.LoginRequest;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import com.votewave.backend.service.JwtService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
+import java.util.Map;
+
 @RestController
 @RequestMapping("/auth")
 @CrossOrigin
@@ -20,11 +25,15 @@ public class AuthController {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private JwtService jwtService;
+
     @PostMapping("/register")
-    public User register(@RequestBody RegisterRequest req) {
+    public ResponseEntity<?> register(@RequestBody RegisterRequest req) {
 
         if (userRepo.findByEmail(req.email).isPresent()) {
-            throw new RuntimeException("User already exists");
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("message", "User already exists"));
         }
 
         User user = new User();
@@ -34,29 +43,29 @@ public class AuthController {
         user.setRole("voter");
         user.setHasVoted(false);
 
-        return userRepo.save(user);
+        User savedUser = userRepo.save(user);
+        String token = jwtService.generateToken(savedUser);
+
+        return ResponseEntity.ok(Map.of("token", token, "user", savedUser));
     }
 
     @PostMapping("/login")
-    public org.springframework.http.ResponseEntity<?> login(@RequestBody LoginRequest req) {
+    public ResponseEntity<?> login(@RequestBody LoginRequest req) {
         java.util.Optional<User> userOpt = userRepo.findByEmail(req.email);
 
         if (userOpt.isEmpty()) {
-            System.err.println("Login Failed: User not registered with email: " + req.email);
-            return org.springframework.http.ResponseEntity
-                    .status(org.springframework.http.HttpStatus.NOT_FOUND)
-                    .body(java.util.Map.of("message", "User not registered"));
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("message", "User not registered"));
         }
 
         User user = userOpt.get();
 
         if (!passwordEncoder.matches(req.password, user.getPassword())) {
-            System.err.println("Login Failed: Incorrect password for: " + req.email);
-            return org.springframework.http.ResponseEntity
-                    .status(org.springframework.http.HttpStatus.UNAUTHORIZED)
-                    .body(java.util.Map.of("message", "Invalid password"));
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("message", "Invalid password"));
         }
 
-        return org.springframework.http.ResponseEntity.ok(user);
+        String token = jwtService.generateToken(user);
+        return ResponseEntity.ok(Map.of("token", token, "user", user));
     }
 }

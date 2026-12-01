@@ -35,9 +35,13 @@ export function AuthProvider({ children }) {
   const login = async (email, password) => {
     try {
       const res = await API.post("/auth/login", { email, password });
-      setUser(res.data);
-      localStorage.setItem('user', JSON.stringify(res.data));
-      return { ok: true, role: res.data.role };
+      const { token, user } = res.data;
+
+      setUser(user);
+      localStorage.setItem('user', JSON.stringify(user));
+      localStorage.setItem('token', token);
+
+      return { ok: true, role: user.role };
     } catch (err) {
       const errorMsg = err.response?.data?.message || "Invalid credentials";
       return { ok: false, error: errorMsg };
@@ -51,20 +55,24 @@ export function AuthProvider({ children }) {
         email,
         password,
       });
+      const { token, user } = res.data;
 
-      setUser(res.data);
-      localStorage.setItem('user', JSON.stringify(res.data));
+      setUser(user);
+      localStorage.setItem('user', JSON.stringify(user));
+      localStorage.setItem('token', token);
+
       return { ok: true };
-
     } catch (err) {
-      return { ok: false, error: "User already exists" };
+      const errorMsg = err.response?.data?.message || "Registration failed";
+      return { ok: false, error: errorMsg };
     }
   };
 
-  const logout = useCallback(() => {
+  const logout = () => {
     setUser(null);
     localStorage.removeItem('user');
-  }, [])
+    localStorage.removeItem('token');
+  };
 
   const markVoted = useCallback(() => {
     setUser(prev => ({ ...prev, hasVoted: true }))
