@@ -119,13 +119,6 @@ export default function Admin() {
               Live Voting Dashboard
             </p>
           </div>
-          <span
-            className="inline-flex items-center gap-2 font-dm text-[0.75rem] font-semibold px-4 py-1.5 rounded-full"
-            style={{ background: 'rgba(255,107,53,0.1)', color: '#ff6b35', border: '1px solid rgba(255,107,53,0.2)' }}
-          >
-            <span className="w-1.5 h-1.5 rounded-full bg-[#ff6b35] animate-pulse-dot" />
-            Live
-          </span>
         </div>
         <div className="flex gap-2 mb-8">
           <button
