@@ -119,6 +119,7 @@ export default function Admin() {
               Live Voting Dashboard
             </p>
           </div>
+          
         </div>
         <div className="flex gap-2 mb-8">
           <button
