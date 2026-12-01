@@ -2,6 +2,7 @@ package com.votewave.backend.controller;
 
 import org.springframework.web.bind.annotation.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.servlet.http.HttpServletRequest;
 
 import com.votewave.backend.repository.*;
 import com.votewave.backend.model.*;
@@ -35,24 +36,25 @@ public class VoteController {
     private MongoTemplate mongoTemplate;
 
     @PostMapping
-    public String vote(@RequestBody VoteRequest req) {
+    public String vote(@RequestBody VoteRequest req, HttpServletRequest request) {
+        String userId = (String) request.getAttribute("userId");
 
-        if (voteRepo.existsByUserId(req.userId)) {
+        if (voteRepo.existsByUserId(userId)) {
             throw new RuntimeException("User already voted");
         }
 
-        int suspicionScore = voteService.calculateSuspicionScore(req.userId);
+        int suspicionScore = voteService.calculateSuspicionScore(userId);
 
         Vote vote = new Vote();
-        vote.setUserId(req.userId);
+        vote.setUserId(userId);
         vote.setCandidateId(req.candidateId);
         vote.setSuspicionScore(suspicionScore);
         vote.setTimestamp(System.currentTimeMillis());
         voteRepo.save(vote);
 
-        voteService.processVote(req.userId, suspicionScore);
+        voteService.processVote(userId, suspicionScore);
 
-        User user = userRepo.findById(req.userId).orElseThrow();
+        User user = userRepo.findById(userId).orElseThrow();
         user.setHasVoted(true);
         userRepo.save(user);
 
