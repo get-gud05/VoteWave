@@ -14,6 +14,7 @@ export default function Admin() {
   const [formError, setFormError] = useState(null)
   const [resetting, setResetting] = useState(false)
   const [activeTab, setActiveTab] = useState('results')
+  const [showResetModal, setShowResetModal] = useState(false)
 
   useEffect(() => {
     fetchCandidates()
@@ -82,16 +83,13 @@ export default function Admin() {
   }
 
   const handleResetElection = async () => {
-    if (!window.confirm('Are you sure you want to reset the election? This will delete all candidates and give all users their votes back.')) return
-
     setResetting(true)
     setError(null)
     try {
       await API.post('/admin/reset-election')
       setCandidates([])
       setUsersSuspicion([])
-      setError(null)
-      alert('Election reset successfully!')
+      setShowResetModal(false)
     } catch (err) {
       console.error('Reset error:', err)
       setError('Failed to reset election')
@@ -119,7 +117,7 @@ export default function Admin() {
               Live Voting Dashboard
             </p>
           </div>
-          
+
         </div>
         <div className="flex gap-2 mb-8">
           <button
@@ -209,7 +207,7 @@ export default function Admin() {
                 <p className="font-dm text-[0.8rem] text-[#7a7a9a] mt-0.5">Clear all candidates and reset user votes.</p>
               </div>
               <button 
-                onClick={handleResetElection}
+                onClick={() => setShowResetModal(true)}
                 disabled={resetting}
                 className="px-6 py-2.5 rounded-full text-[0.85rem] bg-red-500 hover:bg-red-600 text-white font-dm font-semibold disabled:opacity-60"
               >
@@ -311,6 +309,37 @@ export default function Admin() {
                   </button>
                 </div>
               </form>
+            </div>
+          </div>
+        )}
+        {showResetModal && (
+          <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+            <div className="glass-card rounded-2xl p-8 max-w-md w-full animate-in">
+              <h3 className="font-bebas text-[1.8rem] tracking-wide text-[#111010] mb-2">
+                Reset Election
+              </h3>
+              <p className="font-dm text-[0.88rem] text-[#3d3d5c] mb-6 leading-relaxed">
+                Are you sure you want to reset the election? This will delete all candidates, clear all votes, and allow all users to vote again.
+              </p>
+
+              <div className="flex gap-3">
+                <button
+                  type="button"
+                  onClick={() => setShowResetModal(false)}
+                  disabled={resetting}
+                  className="btn-ghost flex-1 py-2.5 rounded-lg text-[0.85rem]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleResetElection}
+                  disabled={resetting}
+                  className="flex-1 py-2.5 rounded-lg text-[0.85rem] bg-red-500 hover:bg-red-600 text-white font-dm font-semibold disabled:opacity-60"
+                >
+                  {resetting ? 'Resetting...' : 'Yes, Reset'}
+                </button>
+              </div>
             </div>
           </div>
         )}
