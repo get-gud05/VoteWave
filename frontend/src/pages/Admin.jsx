@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import API from '../services/api'
+import { useAuth } from '../context/AuthContext'
 
 const BAR_COLORS = ['#f5c6e0', '#b8f0d8', '#b8d8f0', '#f5d8b0', '#d4b8f0']
 
@@ -15,6 +16,9 @@ export default function Admin() {
   const [resetting, setResetting] = useState(false)
   const [activeTab, setActiveTab] = useState('results')
   const [showResetModal, setShowResetModal] = useState(false)
+  const { showToast } = useAuth()
+  const [candidateToDelete, setCandidateToDelete] = useState(null)
+  const [deleting, setDeleting] = useState(false)
 
   useEffect(() => {
     fetchCandidates()
@@ -68,17 +72,22 @@ export default function Admin() {
     }
   }
 
-  const handleDeleteCandidate = async (id) => {
-    if (!window.confirm('Are you sure you want to remove this candidate?')) return
+  const handleDeleteCandidate = async () => {
+    if (!candidateToDelete) return
+    const id = candidateToDelete._id || candidateToDelete.id
 
+    setDeleting(true)
     try {
       await API.delete(`/candidates/${id}`)
       setCandidates(candidates.filter(c => (c._id || c.id) !== id))
       setError(null)
+      showToast(`Removed "${candidateToDelete.name}"`)
+      setCandidateToDelete(null)
     } catch (err) {
       console.error('Delete error:', err)
-      setError('Failed to delete candidate')
-      setTimeout(() => setError(null), 3000)
+      showToast('Failed to delete candidate', 'error')
+    } finally {
+      setDeleting(false)
     }
   }
 
@@ -167,7 +176,7 @@ export default function Admin() {
                         <div className="flex items-center gap-3">
                           <span className="font-bebas text-[1.3rem] text-[#ff6b35]">{c.votes || 0}</span>
                           <button
-                            onClick={() => handleDeleteCandidate(c._id || c.id)}
+                            onClick={() => setCandidateToDelete(c)}
                             className="text-red-500 hover:text-red-700 transition-colors text-[0.8rem] font-medium"
                             title="Remove candidate"
                           >
@@ -338,6 +347,37 @@ export default function Admin() {
                   className="flex-1 py-2.5 rounded-lg text-[0.85rem] bg-red-500 hover:bg-red-600 text-white font-dm font-semibold disabled:opacity-60"
                 >
                   {resetting ? 'Resetting...' : 'Yes, Reset'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+        {candidateToDelete && (
+          <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+            <div className="glass-card rounded-2xl p-8 max-w-md w-full animate-in">
+              <h3 className="font-bebas text-[1.8rem] tracking-wide text-[#111010] mb-2">
+                Remove Candidate
+              </h3>
+              <p className="font-dm text-[0.88rem] text-[#3d3d5c] mb-6 leading-relaxed">
+                Are you sure you want to remove <span className="font-semibold text-[#111010]">{candidateToDelete.name}</span>?
+              </p>
+
+              <div className="flex gap-3">
+                <button
+                  type="button"
+                  onClick={() => setCandidateToDelete(null)}
+                  disabled={deleting}
+                  className="btn-ghost flex-1 py-2.5 rounded-lg text-[0.85rem]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDeleteCandidate}
+                  disabled={deleting}
+                  className="flex-1 py-2.5 rounded-lg text-[0.85rem] bg-red-500 hover:bg-red-600 text-white font-dm font-semibold disabled:opacity-60"
+                >
+                  {deleting ? 'Removing...' : 'Yes, Remove'}
                 </button>
               </div>
             </div>
