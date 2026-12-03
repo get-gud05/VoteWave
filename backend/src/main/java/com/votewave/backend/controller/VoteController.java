@@ -39,7 +39,12 @@ public class VoteController {
     public String vote(@RequestBody VoteRequest req, HttpServletRequest request) {
         String userId = (String) request.getAttribute("userId");
 
-        if (voteRepo.existsByUserId(userId)) {
+        // Atomically check hasVoted == false and set it to true in one DB operation
+        Query userQuery = new Query(Criteria.where("_id").is(userId).and("hasVoted").is(false));
+        Update userUpdate = new Update().set("hasVoted", true);
+        User claimedUser = mongoTemplate.findAndModify(userQuery, userUpdate, User.class);
+
+        if (claimedUser == null) {
             throw new RuntimeException("User already voted");
         }
 
@@ -53,10 +58,6 @@ public class VoteController {
         voteRepo.save(vote);
 
         voteService.processVote(userId, suspicionScore);
-
-        User user = userRepo.findById(userId).orElseThrow();
-        user.setHasVoted(true);
-        userRepo.save(user);
 
         Query query = new Query(Criteria.where("_id").is(req.candidateId));
         Update update = new Update().inc("votes", 1);

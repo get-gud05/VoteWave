@@ -46,7 +46,7 @@ def predict(data: VoteTrafficData):
     )
 
     return {
-        "suspicious": prediction == -1,
+        "suspicious": bool(prediction == -1),
         "suspicion_score": suspicion_score,
         "anomaly_score": float(anomaly_score)
     }
