@@ -11,7 +11,8 @@ import java.util.Map;
 @Service
 public class MLService {
 
-    private static final String ML_API_URL = "http://localhost:8000/predict";
+    @Value("${ML_API_URL:http://localhost:8000/predict}")
+    private String mlApiUrl;
     private final RestTemplate restTemplate = new RestTemplate();
 
     public int getSuspicionScore(float votesPerMinute, float requestsFromSameIp) {
