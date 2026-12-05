@@ -1,0 +1,23 @@
+services:
+  ml:
+    build: ./ml
+    ports:
+      - "8000:8000"
+
+  backend:
+    build: ./backend
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    environment:
+      - ML_API_URL=http://ml:8000/predict
+    depends_on:
+      - ml
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
