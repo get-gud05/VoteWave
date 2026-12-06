@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import java.util.HashMap;
 import java.util.Map;
@@ -27,7 +28,7 @@ public class MLService {
             HttpEntity<Map<String, Object>> entity = new HttpEntity<>(request, headers);
             
             Map<String, Object> response = restTemplate.postForObject(
-                ML_API_URL,
+                mlApiUrl,
                 entity,
                 Map.class
             );
