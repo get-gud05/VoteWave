@@ -75,10 +75,12 @@ export function AuthProvider({ children }) {
   };
 
   const markVoted = useCallback(() => {
-    setUser(prev => ({ ...prev, hasVoted: true }))
-    const u = MOCK_USERS.find(u => u.id === user?.id)
-    if (u) u.hasVoted = true
-  }, [user])
+    setUser(prev => {
+      const updated = { ...prev, hasVoted: true }
+      localStorage.setItem('user', JSON.stringify(updated))
+      return updated
+    })
+  }, [])
 
   return (
     <AuthContext.Provider value={{ user, login, register, logout, markVoted, toast, showToast, loading }}>
