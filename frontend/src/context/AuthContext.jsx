@@ -3,12 +3,6 @@ import API from "../services/api"
 
 const AuthContext = createContext(null)
 
-const MOCK_USERS = [
-  { id: '1', name: 'Admin User',   email: 'admin@votewave.com', password: 'admin123',  role: 'admin',  hasVoted: false },
-  { id: '2', name: 'Arjun Rawat',  email: 'arjun@example.com',  password: 'password1', role: 'voter',  hasVoted: false },
-  { id: '3', name: 'Meera Joshi',  email: 'meera@example.com',  password: 'password2', role: 'voter',  hasVoted: true  },
-]
-
 export function AuthProvider({ children }) {
   const [user, setUser]     = useState(null)   
   const [toast, setToast]   = useState(null)
