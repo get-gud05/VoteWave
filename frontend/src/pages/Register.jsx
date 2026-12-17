@@ -93,9 +93,12 @@ export default function Register() {
               disabled={loading}
               className="btn-dark w-full py-3.5 rounded-xl text-[0.92rem] mt-1 disabled:opacity-60"
             >
-              {loading ? 'Creating account…' : 'Create Account →'}
+              {loading ? 'Creating account… (may take ~40s if server is waking up)' : 'Create Account →'}
             </button>
           </form>
+          <p className="mt-4 text-center font-dm text-[0.74rem] text-[#7a7a9a]">
+            ⏳ Hosted on Render free tier — the first request may take 30–50s if the server was asleep.
+          </p>
         </div>
       </div>
     </div>

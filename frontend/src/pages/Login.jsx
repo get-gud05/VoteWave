@@ -95,9 +95,33 @@ export default function Login() {
               disabled={loading}
               className="btn-dark w-full py-3.5 rounded-xl text-[0.92rem] mt-1 disabled:opacity-60"
             >
-              {loading ? 'Signing in…' : 'Sign In →'}
+              {loading ? 'Signing in… (may take ~40s if server is waking up)' : 'Sign In →'}
             </button>
           </form>
+                    <div className="mt-6 p-3.5 rounded-xl bg-black/[0.03] border border-black/10 font-dm text-[0.78rem] text-[#3d3d5c] space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="font-semibold uppercase tracking-[0.8px] text-[0.7rem] text-[#111010]">
+                Demo Admin Access
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setEmail('your-admin@email.com')
+                  setPassword('your-admin-password')
+                }}
+                className="text-[#ff6b35] font-medium hover:underline"
+              >
+                Auto-fill →
+              </button>
+            </div>
+            <p className="text-[#7a7a9a] leading-snug">
+              Email: <span className="text-[#111010] font-medium">admin@votewave.com</span><br />
+              Password: <span className="text-[#111010] font-medium">admin123</span>
+            </p>
+            <p className="text-[0.72rem] text-[#7a7a9a] pt-1 border-t border-black/5">
+              ⏳ Hosted on Render free tier — the first request may take 30–50s to wake up the server.
+            </p>
+          </div>
 
         </div>
       </div>
